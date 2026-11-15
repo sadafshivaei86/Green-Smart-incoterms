@@ -234,7 +234,7 @@ export default function LegalCompliance({
       {showBibliography && (
         <section className="bg-slate-50 rounded-[3rem] p-10 md:p-16 space-y-12 mt-12">
           <div className="space-y-4 text-center">
-              <div className="inline-block px-4 py-1.5 bg-white rounded-full border border-slate-200 text-[10px] font-black uppercase tracking-widest text-slate-400">Rule Sources Used in ClearTrade</div>
+              <div className="inline-block px-4 py-1.5 bg-white rounded-full border border-slate-200 text-[10px] font-black uppercase tracking-widest text-slate-400">Rule Sources Used in FiNextPage Trade</div>
               <h3 className="text-3xl font-black text-slate-900 tracking-tighter">Academic & Global <span className="text-slate-400">Standards</span></h3>
           </div>
 

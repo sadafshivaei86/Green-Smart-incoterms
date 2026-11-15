@@ -86,7 +86,7 @@ Seller executes dynamic route tracking for the initial domestic transport to Tok
 // ---------------------------------------------------------------------------
 // Rule-based screening. No language model is used. The checks below look for
 // keywords and simple patterns in the pasted text and compare them with the
-// rule data that the rest of ClearTrade uses (INCOTERMS, LEGAL_DATA).
+// rule data that the rest of FiNextPage Trade uses (INCOTERMS, LEGAL_DATA).
 // ---------------------------------------------------------------------------
 
 type CheckStatus = 'ok' | 'review' | 'info';
@@ -190,9 +190,9 @@ const runScreening = (text: string): ScreeningResult => {
   // 2. Edition
   const otherEdition = /incoterms\s*®?\s*\(?\s*(2010|2000|1990)/i.exec(text);
   if (/incoterms\s*®?\s*\(?\s*2020/i.test(text)) {
-    checks.push({ id: 'edition', title: 'Edition stated', status: 'ok', finding: 'The text refers to Incoterms® 2020, the edition on which ClearTrade is based.' });
+    checks.push({ id: 'edition', title: 'Edition stated', status: 'ok', finding: 'The text refers to Incoterms® 2020, the edition on which FiNextPage Trade is based.' });
   } else if (otherEdition) {
-    checks.push({ id: 'edition', title: 'Edition stated', status: 'review', finding: `The text refers to Incoterms® ${otherEdition[1]}. ClearTrade uses the 2020 rules, so the checks below may not fit the edition named in the contract.`, evidence: snippetAround(text, /incoterms\s*®?\s*\(?\s*(2010|2000|1990)/i) });
+    checks.push({ id: 'edition', title: 'Edition stated', status: 'review', finding: `The text refers to Incoterms® ${otherEdition[1]}. FiNextPage Trade uses the 2020 rules, so the checks below may not fit the edition named in the contract.`, evidence: snippetAround(text, /incoterms\s*®?\s*\(?\s*(2010|2000|1990)/i) });
   } else {
     checks.push({ id: 'edition', title: 'Edition stated', status: 'review', finding: 'No edition was found. Add “Incoterms® 2020” after the rule and the named place so that it is clear which version of the rules applies.' });
   }
@@ -206,13 +206,13 @@ const runScreening = (text: string): ScreeningResult => {
       checks.push({
         id: 'place', title: 'Named place or port', status: 'info',
         finding: `Text after the rule: “${placeText}”. Check that this is the exact place or port intended. Under ${code} the named place is: ${info.description}.`,
-        basis: `ClearTrade rule data for ${code} (Incoterms® 2020)`
+        basis: `FiNextPage Trade rule data for ${code} (Incoterms® 2020)`
       });
     } else {
       checks.push({
         id: 'place', title: 'Named place or port', status: 'review',
         finding: `No place or port name was recognised directly after ${code}. An Incoterms® rule is complete only with a named place or port (${info.description}).`,
-        basis: `ClearTrade rule data for ${code} (Incoterms® 2020)`
+        basis: `FiNextPage Trade rule data for ${code} (Incoterms® 2020)`
       });
     }
 
@@ -225,13 +225,13 @@ const runScreening = (text: string): ScreeningResult => {
           id: 'mode', title: 'Rule and mode of transport', status: 'review',
           finding: `${code} is intended for sea and inland waterway transport, and the text mentions “${hit[0]}”. ${legal.seaAdvisory || ''}`.trim(),
           evidence: snippetAround(text, modeRe),
-          basis: `ClearTrade rule data for ${code} (Incoterms® 2020)`
+          basis: `FiNextPage Trade rule data for ${code} (Incoterms® 2020)`
         });
       } else {
-        checks.push({ id: 'mode', title: 'Rule and mode of transport', status: 'info', finding: `${code} is intended for sea and inland waterway transport only. No wording pointing to another mode or to a container handover before loading was found.`, basis: `ClearTrade rule data for ${code} (Incoterms® 2020)` });
+        checks.push({ id: 'mode', title: 'Rule and mode of transport', status: 'info', finding: `${code} is intended for sea and inland waterway transport only. No wording pointing to another mode or to a container handover before loading was found.`, basis: `FiNextPage Trade rule data for ${code} (Incoterms® 2020)` });
       }
     } else {
-      checks.push({ id: 'mode', title: 'Rule and mode of transport', status: 'ok', finding: `${code} can be used for any mode of transport.`, basis: `ClearTrade rule data for ${code} (Incoterms® 2020)` });
+      checks.push({ id: 'mode', title: 'Rule and mode of transport', status: 'ok', finding: `${code} can be used for any mode of transport.`, basis: `FiNextPage Trade rule data for ${code} (Incoterms® 2020)` });
     }
 
     // 5. Risk-transfer wording
@@ -245,13 +245,13 @@ const runScreening = (text: string): ScreeningResult => {
         id: 'risk', title: 'Risk-transfer wording', status: 'review',
         finding: `The text appears to place the transfer of risk at a different point from the one set by ${code}. Under ${code} the risk passes: ${info.transferPoint}. A clause that moves this point contradicts the rule; choose a rule that matches the intention or remove the clause.`,
         evidence: snippetAround(text, conflictRe),
-        basis: `ClearTrade rule data for ${code} (Incoterms® 2020, A2/A3)`
+        basis: `FiNextPage Trade rule data for ${code} (Incoterms® 2020, A2/A3)`
       });
     } else {
       checks.push({
         id: 'risk', title: 'Risk-transfer wording', status: 'info',
         finding: `Under ${code} the risk passes: ${info.transferPoint}. No wording that moves this point was found by keyword. This is not a confirmation that the clauses are consistent.`,
-        basis: `ClearTrade rule data for ${code} (Incoterms® 2020, A2/A3)`
+        basis: `FiNextPage Trade rule data for ${code} (Incoterms® 2020, A2/A3)`
       });
     }
 
@@ -259,16 +259,16 @@ const runScreening = (text: string): ScreeningResult => {
     const sellerMustInsure = info.responsibilities.insurance === 'Seller';
     if (sellerMustInsure) {
       if (/insur/i.test(text)) {
-        checks.push({ id: 'insurance', title: 'Insurance', status: 'ok', finding: `${code} obliges the seller to insure the goods; minimum cover in the rule data: ${info.detailedAnalysis.insurance.minimumCoverage}. An insurance clause was found; check that the agreed cover is sufficient for the buyer.`, evidence: snippetAround(text, /insur/i), basis: `ClearTrade rule data for ${code} (Incoterms® 2020, A5)` });
+        checks.push({ id: 'insurance', title: 'Insurance', status: 'ok', finding: `${code} obliges the seller to insure the goods; minimum cover in the rule data: ${info.detailedAnalysis.insurance.minimumCoverage}. An insurance clause was found; check that the agreed cover is sufficient for the buyer.`, evidence: snippetAround(text, /insur/i), basis: `FiNextPage Trade rule data for ${code} (Incoterms® 2020, A5)` });
       } else {
-        checks.push({ id: 'insurance', title: 'Insurance', status: 'review', finding: `${code} obliges the seller to insure the goods (minimum cover in the rule data: ${info.detailedAnalysis.insurance.minimumCoverage}), but no insurance wording was found in the text.`, basis: `ClearTrade rule data for ${code} (Incoterms® 2020, A5)` });
+        checks.push({ id: 'insurance', title: 'Insurance', status: 'review', finding: `${code} obliges the seller to insure the goods (minimum cover in the rule data: ${info.detailedAnalysis.insurance.minimumCoverage}), but no insurance wording was found in the text.`, basis: `FiNextPage Trade rule data for ${code} (Incoterms® 2020, A5)` });
       }
     } else {
       const sellerInsRe = /seller[^.\n]{0,80}\b(shall|must|will|agrees\s+to|is\s+to)\b[^.\n]{0,40}\b(insur\w+)/i;
       if (sellerInsRe.test(text)) {
-        checks.push({ id: 'insurance', title: 'Insurance', status: 'review', finding: `${code} does not oblige the seller to insure the goods. The text appears to add such an obligation; make sure this is intended and state the required cover.`, evidence: snippetAround(text, sellerInsRe), basis: `ClearTrade rule data for ${code} (Incoterms® 2020, A5)` });
+        checks.push({ id: 'insurance', title: 'Insurance', status: 'review', finding: `${code} does not oblige the seller to insure the goods. The text appears to add such an obligation; make sure this is intended and state the required cover.`, evidence: snippetAround(text, sellerInsRe), basis: `FiNextPage Trade rule data for ${code} (Incoterms® 2020, A5)` });
       } else {
-        checks.push({ id: 'insurance', title: 'Insurance', status: 'info', finding: `${code} does not oblige the seller to insure the goods, and no such obligation was found in the text. The party bearing the risk during carriage should consider its own cover.`, basis: `ClearTrade rule data for ${code} (Incoterms® 2020, A5)` });
+        checks.push({ id: 'insurance', title: 'Insurance', status: 'info', finding: `${code} does not oblige the seller to insure the goods, and no such obligation was found in the text. The party bearing the risk during carriage should consider its own cover.`, basis: `FiNextPage Trade rule data for ${code} (Incoterms® 2020, A5)` });
       }
     }
 
@@ -278,7 +278,7 @@ const runScreening = (text: string): ScreeningResult => {
       checks.push({
         id: 'lc', title: 'Letter of credit and documents', status: 'info',
         finding: `No letter of credit is mentioned, so documentary points under UCP 600 were not checked. Typical seller documents under ${code}: ${legal.sellerDocs.map(d => d.name).join('; ')}.`,
-        basis: `ClearTrade document data for ${code}`
+        basis: `FiNextPage Trade document data for ${code}`
       });
     } else {
       if (/UCP\s*600/i.test(text)) {
@@ -297,7 +297,7 @@ const runScreening = (text: string): ScreeningResult => {
       checks.push({
         id: 'docs', title: 'Typical seller documents', status: 'info',
         finding: `Typical seller documents under ${code} that the text mentions: ${mentioned.length ? mentioned.join('; ') : 'none'}. Not mentioned: ${notMentioned.length ? notMentioned.join('; ') : 'none'}. A document that is not mentioned is not necessarily missing: some are needed only if the contract or the credit calls for them.`,
-        basis: `ClearTrade document data for ${code}`
+        basis: `FiNextPage Trade document data for ${code}`
       });
 
       const onBoardRe = /on[-\s]board/i;
@@ -307,7 +307,7 @@ const runScreening = (text: string): ScreeningResult => {
         } else if (code === 'FCA') {
           checks.push({ id: 'onboard', title: 'On-board transport document', status: 'review', finding: 'The text asks for an on-board document, but under FCA the buyer contracts the carriage. The seller can present such a document only if the parties agree that the buyer instructs the carrier to issue it to the seller (Incoterms® 2020, FCA A6/B6). No such agreement was found in the text.', evidence: snippetAround(text, onBoardRe), basis: 'Incoterms® 2020, FCA A6/B6' });
         } else {
-          checks.push({ id: 'onboard', title: 'On-board transport document', status: 'review', finding: 'The text asks for an on-board document, but under EXW the seller does not contract the carriage and has no obligation to provide a transport document. A credit that requires it may be impossible for the seller to satisfy; FCA with an agreed on-board notation, or another rule, may fit better.', evidence: snippetAround(text, onBoardRe), basis: `ClearTrade rule data for ${code} (Incoterms® 2020)` });
+          checks.push({ id: 'onboard', title: 'On-board transport document', status: 'review', finding: 'The text asks for an on-board document, but under EXW the seller does not contract the carriage and has no obligation to provide a transport document. A credit that requires it may be impossible for the seller to satisfy; FCA with an agreed on-board notation, or another rule, may fit better.', evidence: snippetAround(text, onBoardRe), basis: `FiNextPage Trade rule data for ${code} (Incoterms® 2020)` });
         }
       }
 
@@ -327,20 +327,20 @@ const runScreening = (text: string): ScreeningResult => {
         id: 'emissions', title: 'Transport-emission data clause', status: 'review',
         finding: `The text places a transport-related sustainability or emissions duty on the ${other.toLowerCase()}, although under ${code} the ${contracting.toLowerCase()} contracts the main carriage. The ${other.toLowerCase()} can meet such a duty only with data passed on by the ${contracting.toLowerCase()}.`,
         evidence: snippetAround(text, misplacedRe),
-        basis: `ClearTrade rule data for ${code} (Incoterms® 2020, A4/B4)`
+        basis: `FiNextPage Trade rule data for ${code} (Incoterms® 2020, A4/B4)`
       });
     } else if (emissionRe.test(text)) {
       checks.push({
         id: 'emissions', title: 'Transport-emission data clause', status: 'info',
         finding: `A clause on emissions or carbon data was found. Under ${code} the ${contracting.toLowerCase()} contracts the main carriage and is best placed to request the carrier's emission data; check that the clause puts each duty on the party able to fulfil it.`,
         evidence: snippetAround(text, emissionRe),
-        basis: `ClearTrade rule data for ${code} (Incoterms® 2020, A4/B4)`
+        basis: `FiNextPage Trade rule data for ${code} (Incoterms® 2020, A4/B4)`
       });
     } else {
       checks.push({
         id: 'emissions', title: 'Transport-emission data clause', status: 'review',
         finding: `No clause on transport-emission data was found. Under ${code} the ${contracting.toLowerCase()} contracts the main carriage. If the ${other.toLowerCase()} expects data requests from its customers, agree in the contract that the carrier's emission data is passed on.`,
-        basis: `ClearTrade rule data for ${code} (Incoterms® 2020, A4/B4)`
+        basis: `FiNextPage Trade rule data for ${code} (Incoterms® 2020, A4/B4)`
       });
     }
   }
@@ -444,7 +444,7 @@ export default function ContractCompliance() {
                 Review Contract
               </h1>
               <p className="text-slate-400 text-sm font-semibold max-w-2xl">
-                Screens pasted contract text for a small set of points on the Incoterms® 2020 rule, risk transfer, insurance, letter-of-credit documents and transport-emission data. It works with keywords and the ClearTrade rule data, does not use AI and is not legal advice.
+                Screens pasted contract text for a small set of points on the Incoterms® 2020 rule, risk transfer, insurance, letter-of-credit documents and transport-emission data. It works with keywords and the FiNextPage Trade rule data, does not use AI and is not legal advice.
               </p>
             </div>
 
@@ -688,7 +688,7 @@ export default function ContractCompliance() {
               </div>
 
               <div className="bg-indigo-50/30 p-5 rounded-2xl text-xs text-indigo-950 font-semibold border border-indigo-100/60 leading-relaxed">
-                <strong>What this screening does not do.</strong> It looks for keywords and simple patterns and compares them with the ClearTrade rule data. It does not interpret clauses, read attachments or check documents, and a point marked “Information” or “No issue found” is not a confirmation that the contract is correct. Have the contract reviewed by a qualified adviser before signing.
+                <strong>What this screening does not do.</strong> It looks for keywords and simple patterns and compares them with the FiNextPage Trade rule data. It does not interpret clauses, read attachments or check documents, and a point marked “Information” or “No issue found” is not a confirmation that the contract is correct. Have the contract reviewed by a qualified adviser before signing.
               </div>
             </motion.div>
           )}

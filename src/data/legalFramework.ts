@@ -1,4 +1,4 @@
-// ClearTrade – documentary compliance data (v1.2)
+// FiNextPage Trade – documentary compliance data (v1.2)
 // Typical documents per Incoterms® 2020 rule, with references to
 //   - Incoterms® 2020 (ICC 2020), articles A1–A10 / B1–B10
 //   - UCP 600 (ICC 2007), articles 14–28
